@@ -1,0 +1,12 @@
+# ── Core: AWS Strands orchestration ──────────────────────────────────────────
+strands-agents==1.42.0
+strands-agents-tools==0.8.0
+
+# ── Strands: Anthropic direct provider (no AWS/Bedrock needed) ───────────────
+strands-agents[anthropic]
+
+# ── Anthropic Python SDK ──────────────────────────────────────────────────────
+anthropic==0.109.1
+
+# ── Environment variable loading ──────────────────────────────────────────────
+python-dotenv==1.2.2

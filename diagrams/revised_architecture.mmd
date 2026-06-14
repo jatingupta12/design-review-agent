@@ -1,0 +1,70 @@
+graph TD
+    Internet([Internet]) --> LB[Load Balancer]
+    LB --> AG1[API Gateway 1]
+    LB --> AG2[API Gateway 2]
+    AG1 --> AS1[Auth Service 1]
+    AG1 --> AS2[Auth Service 2]
+    AG2 --> AS1
+    AG2 --> AS2
+    AS1 --> REDIS[(Redis Session Store)]
+    AS2 --> REDIS
+    AS1 --> US[User Service]
+    AS2 --> US
+    US --> UDB[(User DB - Multi-AZ RDS)]
+    US --> UDB_RR[(User DB Read Replica)]
+    UDB --> UDB_BACKUP[(Automated Backup)]
+    
+    %% Observability Infrastructure
+    OBS[Observability Stack]
+    OBS --> LOGS[(Centralized Logging)]
+    OBS --> METRICS[(Metrics Collection)]
+    OBS --> TRACE[(Distributed Tracing)]
+    
+    AG1 -.-> OBS
+    AG2 -.-> OBS
+    AS1 -.-> OBS
+    AS2 -.-> OBS
+    PS1 -.-> OBS
+    PS2 -.-> OBS
+    OS1 -.-> OBS
+    OS2 -.-> OBS
+    US -.-> OBS
+    AG1 --> PS_LB[Payment LB]
+    AG2 --> PS_LB
+    PS_LB --> PS1[Payment Service 1]
+    PS_LB --> PS2[Payment Service 2]
+    PS1 -.->|Circuit Breaker| US
+    PS2 -.->|Circuit Breaker| US
+    PS1 -.->|mTLS Auth| AS1
+    PS2 -.->|mTLS Auth| AS1
+    AG1 --> OS_LB[Order LB]
+    AG2 --> OS_LB
+    OS_LB --> OS1[Order Service 1]
+    OS_LB --> OS2[Order Service 2]
+    OS1 -.->|Circuit Breaker| US
+    OS2 -.->|Circuit Breaker| US
+    OS1 -.->|JWT Auth| PS1
+    OS2 -.->|JWT Auth| PS2
+    NS[Notification Service] --> MQ[Message Queue]
+    OS1 --> MQ
+    OS2 --> MQ
+    AG1 --> NS
+    AG2 --> NS
+    
+    %% Health Checks & Alerting
+    HC[Health Check System]
+    ALERT[Alerting System]
+    
+    AG1 -.-> HC
+    AG2 -.-> HC
+    AS1 -.-> HC
+    AS2 -.-> HC
+    PS1 -.-> HC
+    PS2 -.-> HC
+    OS1 -.-> HC
+    OS2 -.-> HC
+    US -.-> HC
+    NS -.-> HC
+    
+    HC --> ALERT
+    ALERT -.-> OBS

@@ -1,0 +1,11 @@
+graph TD
+    Internet([Internet]) --> AG[API Gateway]
+    AG --> AS[Auth Service]
+    AS --> UDB[(User DB - Single RDS)]
+    AG --> PS[Payment Service]
+    PS --> UDB
+    PS --> AS
+    AG --> OS[Order Service]
+    OS --> UDB
+    OS --> PS
+    NS[Notification Service] --> OS

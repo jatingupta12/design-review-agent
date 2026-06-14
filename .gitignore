@@ -1,0 +1,6 @@
+.env
+.venv
+.idea
+src/__pycache__/
+src/agents/__pycache__/
+src/prompts/__pycache__/
